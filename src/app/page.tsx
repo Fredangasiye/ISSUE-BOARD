@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import axios from "axios";
 import { motion, AnimatePresence } from "framer-motion";
-import { Camera, Upload, AlertCircle, CheckCircle, Clock, Filter } from "lucide-react";
+import { Camera, Upload, AlertCircle, CheckCircle, Clock, Filter, Share2 } from "lucide-react";
 import { AIRTABLE_CONFIG } from "@/lib/config";
 import { CldUploadWidget } from "next-cloudinary";
 import Image from "next/image";
@@ -161,6 +161,30 @@ export default function IssueBoard() {
       setFilteredIssues(filtered);
     }
   }, [issues, filter]);
+
+  // Handle share button
+  const handleShare = async () => {
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: 'Community Issue Tracker - Huntingdon Terrace',
+          text: 'Check out our community issue tracker!',
+          url: window.location.href,
+        });
+      } catch (err) {
+        console.log('Error sharing:', err);
+      }
+    } else {
+      // Fallback: Copy link to clipboard
+      try {
+        await navigator.clipboard.writeText(window.location.href);
+        setSuccess('Link copied to clipboard!');
+        setTimeout(() => setSuccess(null), 2000);
+      } catch (err) {
+        console.log('Error copying to clipboard:', err);
+      }
+    }
+  };
 
   // Handle form submission
   const handleSubmit = async (e: React.FormEvent) => {
@@ -441,7 +465,7 @@ export default function IssueBoard() {
                         </p>
                       )}
                       {form.photo && (
-                        <Image
+          <Image
                           src={form.photo}
                           alt="Uploaded"
                           width={60}
@@ -512,9 +536,18 @@ export default function IssueBoard() {
           transition={{ delay: 0.3 }}
           className="space-y-4"
         >
-          <h2 className="text-2xl font-semibold text-gray-800 mb-4">
-            Current Issues ({filteredIssues.length})
-          </h2>
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="text-2xl font-semibold text-gray-800">
+              Current Issues ({filteredIssues.length})
+            </h2>
+            <button
+              onClick={handleShare}
+              className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-all shadow-md hover:shadow-lg transform hover:scale-105"
+            >
+              <Share2 className="h-5 w-5" />
+              <span className="hidden sm:inline">Share</span>
+            </button>
+          </div>
           
           <AnimatePresence>
             {filteredIssues.length === 0 ? (
@@ -568,7 +601,7 @@ export default function IssueBoard() {
                       {/* Photo Thumbnail */}
                       {photoUrl && (
                         <div className="flex-shrink-0">
-                          <Image
+          <Image
                             src={photoUrl}
                             alt="Issue photo"
                             width={80}
